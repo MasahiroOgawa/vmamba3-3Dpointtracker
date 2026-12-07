@@ -96,8 +96,25 @@ uv run pytest
 
 ## 4. How to use
 
-No trained checkpoints are released yet, so reproducing the result means training the refiner and
-the visibility head. All paths below are the configs' defaults.
+All paths below are the configs' defaults.
+
+The trained refiner and visibility head are in the Hugging Face model repository
+`masahiroogawa/vmamba3-3dpointtracker` (private for now; it needs access). This puts them at the paths
+4.4 reads, so 4.2 and 4.3 can be skipped:
+
+```bash
+uv run python -c "
+from huggingface_hub import hf_hub_download as get
+repo = 'masahiroogawa/vmamba3-3dpointtracker'
+get(repo, 'refiner_v64/ckpt_20000.pt', local_dir='hf_ckpts')
+get(repo, 'vis_head_v94/best.pt', local_dir='hf_ckpts')"
+mkdir -p result/v64_waft_live_da3l_2pool result/v94
+mv hf_ckpts/refiner_v64/ckpt_20000.pt result/v64_waft_live_da3l_2pool/
+mv hf_ckpts/vis_head_v94/best.pt result/v94/
+```
+
+The same repository holds `results_metrics_logs.tar.gz`: the metrics, logs and training curves of
+every run the paper's tables and curves were made from.
 
 ### 4.1 Data
 
